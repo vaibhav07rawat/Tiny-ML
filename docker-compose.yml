@@ -1,0 +1,53 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/frontend/src:/app/src
+    environment:
+      - VITE_API_URL=http://localhost:4000
+      - VITE_WS_URL=http://localhost:4000
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./apps/backend/src:/app/src
+      - uploads:/app/uploads
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - JWT_SECRET=dev_secret_change_in_prod
+      - ML_SERVICE_URL=http://ml-service:8000
+      - NODE_ENV=development
+      - PORT=4000
+    depends_on:
+      - ml-service
+
+  ml-service:
+    build:
+      context: ./apps/ml-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./apps/ml-service/app:/app/app
+      - ml-models:/app/models
+      - uploads:/app/uploads
+    environment:
+      - NODE_CALLBACK_URL=http://backend:4000/internal
+      - MODEL_STORE_PATH=./models
+      - UPLOAD_PATH=./uploads
+
+volumes:
+  uploads:
+  ml-models:

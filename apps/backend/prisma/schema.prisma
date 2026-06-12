@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  datasets  Dataset[]
+  jobs      TrainingJob[]
+}
+
+model Dataset {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  fileName     String
+  filePath     String
+  rowCount     Int
+  columnCount  Int
+  targetColumn String?
+  schema       String   // Stringified JSON schema column configurations
+  createdAt    DateTime @default(now())
+
+  jobs         TrainingJob[]
+}
+
+model TrainingJob {
+  id          String      @id @default(cuid())
+  userId      String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  datasetId   String
+  dataset     Dataset     @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  status      String      @default("PENDING") // PENDING, RUNNING, COMPLETE, FAILED
+  config      String?     // Stringified JSON config
+  metrics     String?     // Stringified JSON metrics
+  tinyml      String?     // Stringified JSON TinyML conversion metrics
+  cvResults   String?     // Stringified JSON cross-validation results
+  errorMsg    String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+
+  predictions Prediction[]
+}
+
+model Prediction {
+  id          String      @id @default(cuid())
+  jobId       String
+  job         TrainingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  modelName   String
+  inputData   String      // Stringified JSON features map
+  outputClass String
+  confidence  Float
+  probabilities String    // Stringified JSON probabilities map
+  createdAt   DateTime    @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  jobId     String
+  type      String   // 'pdf' | 'csv' | 'excel'
+  filePath  String
+  createdAt DateTime @default(now())
+}

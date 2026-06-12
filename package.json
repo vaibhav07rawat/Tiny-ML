@@ -1,0 +1,18 @@
+{
+  "name": "tinyml-platform-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/backend",
+    "packages/shared-types"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev -w apps/frontend",
+    "dev:backend": "npm run dev -w apps/backend",
+    "build:frontend": "npm run build -w apps/frontend",
+    "build:backend": "npm run build -w apps/backend",
+    "type-check": "npm run type-check -w packages/shared-types && npm run type-check -w apps/backend && npm run type-check -w apps/frontend",
+    "install:all": "npm install"
+  }
+}
